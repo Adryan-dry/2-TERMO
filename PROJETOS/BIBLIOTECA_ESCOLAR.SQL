@@ -1,0 +1,209 @@
+-- Active: 1794920937928@@127.0.0.1@3306@biblioteca_escolar
+
+-- BANCO DE DADOS: BIBLIOTECA ESCOLAR
+-- CRIAR O BANCO DE DADOS
+DROP DATABASE IF EXISTS BIBLIOTECA_ESCOLAR;
+
+
+CREATE DATABASE BIBLIOTECA_ESCOLAR;
+
+
+USE BIBLIOTECA_ESCOLAR;
+
+-- 1. TABELA ALUNO
+CREATE TABLE ALUNO (
+    ID_ALUNO INT PRIMARY KEY AUTO_INCREMENT,
+    NOME_ALUNO VARCHAR(100) NOT NULL,
+    MATRICULA CHAR(10),
+    EMAIL_ALUNO VARCHAR(80) NOT NULL UNIQUE,
+    TELEFONE VARCHAR(15)
+);
+
+-- 2. TABELA CATEGORIA
+CREATE TABLE CATEGORIA (
+    ID_CATEGORIA INT PRIMARY KEY AUTO_INCREMENT,
+    NOME_CATEGORIA VARCHAR(50) NOT NULL
+);
+
+-- 3. TABELA FORNECEDOR
+CREATE TABLE FORNECEDOR (
+    ID_FORNECEDOR INT PRIMARY KEY AUTO_INCREMENT,
+    NOME_FORNECEDOR VARCHAR(100) NOT NULL,
+    CNPJ VARCHAR(18),
+    TELEFONE VARCHAR(15) NOT NULL,
+    EMAIL VARCHAR(80)
+);
+
+-- 4. TABELA LIVRO
+CREATE TABLE LIVRO (
+    ID_LIVRO INT PRIMARY KEY AUTO_INCREMENT,
+    ID_FORNECEDOR INT NOT NULL,
+    ID_CATEGORIA INT NOT NULL,
+    TITULO VARCHAR(100) NOT NULL,
+    ISBN CHAR(13) NOT NULL UNIQUE,
+    AUTOR VARCHAR(120) NOT NULL,
+    EDITORA VARCHAR(100),
+    ANO_PUBLICACAO INT,
+    QUANTIDADE_ESTOQUE INT DEFAULT 0,
+
+    CONSTRAINT FK_LIVRO_FORNECEDOR
+    FOREIGN KEY (ID_FORNECEDOR)
+    REFERENCES FORNECEDOR(ID_FORNECEDOR),
+
+    CONSTRAINT FK_LIVRO_CATEGORIA
+    FOREIGN KEY (ID_CATEGORIA)
+    REFERENCES CATEGORIA(ID_CATEGORIA)
+);
+
+-- 5. TABELA EMPRESTIMO
+CREATE TABLE EMPRESTIMO (
+    ID_EMPRESTIMO INT PRIMARY KEY AUTO_INCREMENT,
+    ID_ALUNO INT NOT NULL,
+    ID_LIVRO INT NOT NULL,
+    DATA_EMPRESTIMO DATETIME DEFAULT CURRENT_TIMESTAMP,
+    DATA_PREVISTA DATE NOT NULL,
+    DATA_DEVOLUCAO DATE,
+    STATUS ENUM('PENDENTE', 'DEVOLVIDO', 'ATIVO')
+    DEFAULT 'PENDENTE',
+    CONSTRAINT FK_EMPRESTIMO_ALUNO
+    FOREIGN KEY (ID_ALUNO)
+    REFERENCES ALUNO(ID_ALUNO),
+
+    CONSTRAINT FK_EMPRESTIMO_LIVRO
+    FOREIGN KEY (ID_LIVRO)
+    REFERENCES LIVRO(ID_LIVRO)
+);
+
+-- INSERINDO ALUNOS
+INSERT INTO ALUNO (NOME_ALUNO, EMAIL_ALUNO) VALUES
+('Adryan Costa','adryan@email.com'),
+('Ana francisca','ana@email.com'),
+('Anna Júlia','annaj@email.com'),
+('Beatriz Barros','beatrizb@email.com'),
+('Beatriz Santana','beatrizs@email.com'),
+('Bruno Dias','bruno@email.com'),
+('Cristopher da Costa','cristopher@email.com'),
+('Davi Guerra','davi@email.com'),
+('Gabriel Lucio','gabriel@email.com'),
+('Gabriela Lima','gabriela@email.com'),
+('Giovana Santana','giovana@email.com'),
+('Gustavo Couto','gustavo@email.com'),
+('Isabeli Sousa','isabeli@email.com'),
+('Jacó de Souza','jaco@email.com'),
+('João Moreira','joao@email.com'),
+('John Pierre','john@email.com'),
+('Jonas Dawid','jonas@email.com'),
+('Juan Pablo','juan@email.com'),
+('Júlia Fernanda','julia@email.com');
+
+-- INSERINDO FORNECEDORES
+INSERT INTO FORNECEDOR
+(NOME_FORNECEDOR, CNPJ, TELEFONE, EMAIL) VALUES
+('Editora Moderna', '12.345.678/0001-90', '1133334444', 'contato@moderna.com.br'),
+('Editora Saraiva', '23.456.789/0001-01', '1144445555', 'contato@saraiva.com.br'),
+('Companhia das Letras', '34.567.890/0001-12', '1155556666', 'contato@companhiadasletras.com.br'),
+('Editora Rocco', '45.678.901/0001-23', '1166667777', 'contato@rocco.com.br');
+
+-- INSERINDO CATEGORIAS
+INSERT INTO CATEGORIA (NOME_CATEGORIA) VALUES
+('Romance'),
+('Aventura'),
+('Fantasia'),
+('Ficcao Cientifica'),
+('Suspense'),
+('Drama'),
+('Historia'),
+('Literatura Brasileira'),
+('Biografia'),
+('Infantojuvenil');
+
+-- INSERINDO LIVROS
+INSERT INTO LIVRO
+(AUTOR, QUANTIDADE_ESTOQUE, TITULO, EDITORA,
+ANO_PUBLICACAO, ISBN, ID_FORNECEDOR, ID_CATEGORIA)
+VALUES
+('Machado de Assis', 5, 'Dom Casmurro', 'Companhia das Letras', 1899, '9788546900001', 3, 8),
+('J.K. Rowling', 8, 'Harry Potter e a Pedra Filosofal', 'Rocco', 1997, '9788532511010', 4, 3),
+('Jules Verne', 4, 'Viagem ao Centro da Terra', 'Moderna', 1864, '9788572320001', 1, 2),
+('George Orwell', 6, 'A Revolução dos Bichos', 'Companhia das Letras', 1945, '9788535909555', 3, 7),
+('Rick Riordan', 7, 'O Ladrão de Raios', 'Intrínseca', 2005, '9788580575394', 2, 3),
+('Stephen King', 3, 'O Iluminado', 'Suma', 1977, '9788581050480', 2, 5),
+('Antoine de Saint-Exupery', 10, 'O Pequeno Principe', 'Agir', 1943, '9788522005230', 1, 10),
+('Mary Shelley', 4, 'Frankenstein', 'DarkSide', 1818, '9788594541752', 2, 4),
+('Jane Austen', 5, 'Orgulho e Preconceito', 'Martin Claret', 1813, '9788544001823', 3, 1),
+('Paulo Coelho', 6, 'O Alquimista', 'Paralela', 1988, '9788575427583', 1, 6),
+('Victor Hugo', 3, 'Os Miseraveis', 'Martin Claret', 1862, '9788544001687', 3, 6),
+('Mauricio de Sousa', 12, 'Turma da Monica: Laços', 'Panini', 2013, '9788542601234', 4, 10);
+
+-- INSERINDO EMPRESTIMOS
+INSERT INTO EMPRESTIMO
+(DATA_EMPRESTIMO, DATA_PREVISTA, DATA_DEVOLUCAO, STATUS, ID_ALUNO, ID_LIVRO)
+VALUES
+('2026-12-01', '2026-12-15', NULL, 'ATIVO', 1, 1),
+('2026-12-01', '2026-12-15', NULL, 'ATIVO', 1, 2),
+('2026-12-01', '2026-12-15', '2026-12-05', 'DEVOLVIDO', 2, 3),
+('2026-12-01', '2026-12-15', '2026-12-05', 'DEVOLVIDO', 2, 4),
+('2026-12-02', '2026-12-16', NULL, 'ATIVO', 3, 5),
+('2026-12-02', '2026-12-16', NULL, 'ATIVO', 3, 7),
+('2026-12-02', '2026-12-16', NULL, 'ATIVO', 4, 6),
+('2026-12-02', '2026-12-16', NULL, 'ATIVO', 4, 8),
+('2026-12-03', '2026-12-17', '2026-12-10', 'DEVOLVIDO', 5, 9),
+('2026-12-03', '2026-12-17', '2026-12-10', 'DEVOLVIDO', 5, 10),
+('2026-12-03', '2026-12-17', NULL, 'ATIVO', 6, 11),
+('2026-12-03', '2026-12-17', NULL, 'ATIVO', 6, 12);
+
+-- CONSULTAR LIVROS DISPONIVEIS
+SELECT TITULO, QUANTIDADE_ESTOQUE
+FROM LIVRO
+WHERE QUANTIDADE_ESTOQUE > 0;
+
+-- CONSULTAR EMPRESTIMOS ATIVOS
+SELECT *
+FROM EMPRESTIMO
+WHERE STATUS = 'ATIVO';
+
+
+
+
+-- ATUALIZAR TELEFONE DE UM ALUNO
+UPDATE ALUNO
+SET TELEFONE = '19999998888'
+WHERE ID_ALUNO = 1;
+
+
+
+
+-- ATUALIZAR ESTOQUE DE UM LIVRO
+UPDATE LIVRO
+SET QUANTIDADE_ESTOQUE = 10
+WHERE ID_LIVRO = 1;
+
+
+
+
+-- CRIANDO INDICES
+CREATE INDEX IDX_ALUNO_NOME
+ON ALUNO(NOME_ALUNO);
+
+
+CREATE INDEX IDX_LIVRO_TITULO
+ON LIVRO(TITULO);
+
+
+CREATE INDEX IDX_EMPRESTIMO_STATUS
+ON EMPRESTIMO(STATUS);
+
+
+
+
+-- INICIANDO UMA TRANSACAO
+START TRANSACTION;
+
+
+INSERT INTO EMPRESTIMO
+(DATA_EMPRESTIMO, DATA_PREVISTA, STATUS, ID_ALUNO, ID_LIVRO)
+VALUES
+('2026-12-04', '2026-12-18', 'ATIVO', 1, 1);
+
+
+COMMIT;
